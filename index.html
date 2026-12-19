@@ -175,7 +175,7 @@ footer small{color:var(--ink-soft)}
           <h3>Cinnamon Rolls</h3>
           <p>Soft, swirled, and topped with sweet icing</p>
           <p class="price">$24 / dozen</p>
-          <p class="price-sub">$12 half dozen · $2 each</p>
+          <p class="price-sub">$12 / half dozen</p>
         </article>
         <article class="card">
           <svg viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="22"/><circle cx="24" cy="26" r="2.5"/><circle cx="38" cy="24" r="2.5"/><circle cx="40" cy="38" r="2.5"/><circle cx="27" cy="40" r="2.5"/><circle cx="33" cy="32" r="2"/></svg>
@@ -188,7 +188,7 @@ footer small{color:var(--ink-soft)}
           <h3>Scones</h3>
           <p>Tender and buttery. Flavors rotate, so ask about this week&#39;s flavor</p>
           <p class="price">$24 / dozen</p>
-          <p class="price-sub">$12 half dozen · $2 each</p>
+          <p class="price-sub">$12 / half dozen</p>
         </article>
         <article class="card">
           <svg viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 54L13 17Q32 8 51 17Z"/><path d="M16 23Q32 15 48 23"/></svg>
@@ -227,16 +227,16 @@ footer small{color:var(--ink-soft)}
           <div class="qty"><button type="button" data-step="-1" data-for="q-wheat" aria-label="One less whole wheat loaf">−</button><input id="q-wheat" type="number" min="0" max="50" value="0" inputmode="numeric" data-price="10" data-name="whole wheat loaf" data-plural="whole wheat loaves"><button type="button" data-step="1" data-for="q-wheat" aria-label="One more whole wheat loaf">+</button></div>
         </div>
         <div class="row">
-          <label for="q-rolls"><span>Cinnamon Rolls</span><small>$2 each · $12 half dozen · $24 dozen<br>Buttons add 6, or type any number</small></label>
-          <div class="qty"><button type="button" data-step="-6" data-for="q-rolls" aria-label="Six fewer cinnamon rolls">−</button><input id="q-rolls" type="number" min="0" max="120" value="0" inputmode="numeric" data-price="2" data-name="cinnamon roll" data-plural="cinnamon rolls"><button type="button" data-step="6" data-for="q-rolls" aria-label="Six more cinnamon rolls">+</button></div>
+          <label for="q-rolls"><span>Cinnamon Rolls</span><small>$12 half dozen · $24 dozen<br>Sold in sets of 6</small></label>
+          <div class="qty"><button type="button" data-step="-6" data-for="q-rolls" aria-label="Six fewer cinnamon rolls">−</button><input id="q-rolls" type="number" min="0" max="120" step="6" data-multiple="6" value="0" inputmode="numeric" data-price="2" data-name="cinnamon roll" data-plural="cinnamon rolls"><button type="button" data-step="6" data-for="q-rolls" aria-label="Six more cinnamon rolls">+</button></div>
         </div>
         <div class="row">
           <label for="q-cookies"><span>Chocolate Chip Cookies</span><small>$12 per dozen</small></label>
           <div class="qty"><button type="button" data-step="-1" data-for="q-cookies" aria-label="One less dozen cookies">−</button><input id="q-cookies" type="number" min="0" max="50" value="0" inputmode="numeric" data-price="12" data-name="dozen chocolate chip cookies" data-plural="dozen chocolate chip cookies"><button type="button" data-step="1" data-for="q-cookies" aria-label="One more dozen cookies">+</button></div>
         </div>
         <div class="row">
-          <label for="q-scones"><span>Scones</span><small>$2 each · $12 half dozen · $24 dozen<br>Buttons add 6, or type any number</small></label>
-          <div class="qty"><button type="button" data-step="-6" data-for="q-scones" aria-label="Six fewer scones">−</button><input id="q-scones" type="number" min="0" max="120" value="0" inputmode="numeric" data-price="2" data-name="scone" data-plural="scones"><button type="button" data-step="6" data-for="q-scones" aria-label="Six more scones">+</button></div>
+          <label for="q-scones"><span>Scones</span><small>$12 half dozen · $24 dozen<br>Sold in sets of 6</small></label>
+          <div class="qty"><button type="button" data-step="-6" data-for="q-scones" aria-label="Six fewer scones">−</button><input id="q-scones" type="number" min="0" max="120" step="6" data-multiple="6" value="0" inputmode="numeric" data-price="2" data-name="scone" data-plural="scones"><button type="button" data-step="6" data-for="q-scones" aria-label="Six more scones">+</button></div>
         </div>
         <div class="row">
           <label for="q-pizza"><span>Pizza Crust</span><small>$10 per pack of 2</small></label>
@@ -284,7 +284,7 @@ footer small{color:var(--ink-soft)}
 (function(){
   var ids=['q-sourdough','q-wheat','q-rolls','q-cookies','q-scones','q-pizza'];
   var form=document.getElementById('order-form');
-  function val(id){var el=document.getElementById(id),n=parseInt(el.value,10);return isNaN(n)||n<0?0:Math.min(n,Number(el.max)||50);}
+  function val(id){var el=document.getElementById(id),n=parseInt(el.value,10),m=Number(el.dataset.multiple)||1;if(isNaN(n)||n<0)return 0;n=Math.ceil(n/m)*m;return Math.min(n,Number(el.max)||50);}
   function update(){
     var total=0,parts=[];
     ids.forEach(function(id){
@@ -317,6 +317,7 @@ footer small{color:var(--ink-soft)}
     el.value=Math.max(0,Math.min(Number(el.max)||50,val(el.id)+Number(b.dataset.step)));update();
   });
   form.addEventListener('input',update);
+  form.addEventListener('change',function(e){var el=e.target;if(el.dataset&&el.dataset.multiple){el.value=val(el.id);update();}});
   form.addEventListener('submit',function(e){e.preventDefault();});
   function copy(text,btn,label){
     function done(ok){btn.textContent=ok?'Copied':'Select and copy';setTimeout(function(){btn.textContent=label;},1800);}
